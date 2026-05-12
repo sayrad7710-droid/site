@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقارير المستخدم | بنك الدم المصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; }</style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <nav class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-100 shadow-sm">
+        <div class="container mx-auto px-4 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-2 sm:gap-3 cursor-pointer group site-logo flex-shrink-0 min-w-0">
+                    <div class="relative flex-shrink-0">
+                        <img src="logo.svg" alt="بنك الدم المصري" class="logo-img drop-shadow-lg">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="logo-title font-extrabold text-slate-800 leading-none">بنك الدم</h1>
+                        <p class="logo-subtitle text-[10px] text-red-600 font-bold mt-1 tracking-wider uppercase">حياة جديدة لكل قطرة</p>
+                    </div>
+                </a>
+                <div class="flex items-center gap-3">
+                    <a href="user-dashboard.html" class="flex items-center gap-2 px-5 py-2.5 bg-slate-100 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition">
+                        <i class="fa-solid fa-arrow-right"></i> العودة لحسابي
+                    </a>
+                    <button onclick="logout()" class="px-5 py-2.5 bg-red-600 text-white rounded-xl font-bold hover:bg-red-700 transition text-sm">خروج</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20 min-h-screen">
+        <section class="py-12 container mx-auto px-4">
+            <div class="flex items-center gap-4 mb-10">
+                <div class="w-14 h-14 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-2xl shadow-lg">
+                    <i class="fa-solid fa-chart-pie"></i>
+                </div>
+                <div>
+                    <h2 class="text-3xl font-bold">تقاريري</h2>
+                    <p class="text-slate-500 mt-1" id="reportSubtitle">إحصائيات نشاطك كمتبرع ومريض</p>
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 text-center">
+                    <div class="text-3xl font-black text-red-600 mb-1" id="statTotalRequests">0</div>
+                    <p class="text-slate-500 text-sm font-bold">إجمالي الطلبات</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 text-center">
+                    <div class="text-3xl font-black text-emerald-600 mb-1" id="statApprovedRequests">0</div>
+                    <p class="text-slate-500 text-sm font-bold">طلبات موافق عليها</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 text-center">
+                    <div class="text-3xl font-black text-amber-600 mb-1" id="statPendingRequests">0</div>
+                    <p class="text-slate-500 text-sm font-bold">طلبات قيد الانتظار</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 text-center">
+                    <div class="text-3xl font-black text-purple-600 mb-1" id="statPatientRequests">0</div>
+                    <p class="text-slate-500 text-sm font-bold">طلبات كمريض</p>
+                </div>
+            </div>
+
+            <!-- Charts / Tables -->
+            <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <!-- Blood Requests by Hospital -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+                    <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-hospital text-blue-500 ml-2"></i>طلباتي كمتبرع حسب المستشفى</h3>
+                    <div id="requestsByHospital" class="space-y-3">
+                        <p class="text-slate-500 text-center py-6">لا توجد بيانات.</p>
+                    </div>
+                </div>
+
+                <!-- Patient Requests Status -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6">
+                    <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-bed-pulse text-purple-500 ml-2"></i>طلباتي كمريض حسب الحالة</h3>
+                    <div id="patientByStatus" class="space-y-3">
+                        <p class="text-slate-500 text-center py-6">لا توجد بيانات.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Appointments -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mb-8">
+                <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-calendar-check text-emerald-500 ml-2"></i>مواعيد التبرع المحددة</h3>
+                <div id="appointmentsReport" class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm">
+                            <tr>
+                                <th class="p-4 font-bold">المستشفى</th>
+                                <th class="p-4 font-bold">فصيلة الدم</th>
+                                <th class="p-4 font-bold">تاريخ الطلب</th>
+                                <th class="p-4 font-bold">موعد التبرع</th>
+                                <th class="p-4 font-bold">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsReportBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-white pt-12 pb-8 mt-auto">
+        <div class="container mx-auto px-6">
+            <div class="border-t border-slate-800 pt-8 text-center text-slate-500 text-sm">جميع الحقوق محفوظة &copy; 2026 | بنك الدم المصري</div>
+        </div>
+    </footer>
+
+    <div id="toast-container" class="fixed bottom-8 left-8 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+    <script src="js/main.js"></script>
+    <script src="js/hospital.js"></script>
+    <script>
+        function renderUserReports() {
+            const auth = getAuth();
+            if (!auth || auth.role !== 'donor') { window.location.href = 'login.html'; return; }
+            const user = auth.user;
+            document.getElementById('reportSubtitle').textContent = 'إحصائيات نشاط ' + user.fullName;
+
+            const myReqs = getBloodRequests().filter(r => String(r.requesterId) === String(user.id));
+            const myPatients = getPatients().filter(p => String(p.requesterId) === String(user.id));
+            const hospitals = getHospitals();
+
+            document.getElementById('statTotalRequests').textContent = myReqs.length;
+            document.getElementById('statApprovedRequests').textContent = myReqs.filter(r => r.status === 'approved').length;
+            document.getElementById('statPendingRequests').textContent = myReqs.filter(r => r.status === 'pending').length;
+            document.getElementById('statPatientRequests').textContent = myPatients.length;
+
+            // By Hospital
+            const byHospital = {};
+            myReqs.forEach(r => {
+                const h = hospitals.find(ho => String(ho.id) === String(r.hospitalId));
+                const name = h ? h.name : (r.hospitalName || 'غير محدد');
+                byHospital[name] = (byHospital[name] || 0) + 1;
+            });
+            const container = document.getElementById('requestsByHospital');
+            if (Object.keys(byHospital).length === 0) {
+                container.innerHTML = '<p class="text-slate-500 text-center py-6">لا توجد طلبات مسجلة.</p>';
+            } else {
+                const max = Math.max(...Object.values(byHospital));
+                container.innerHTML = Object.entries(byHospital).map(([name, count]) => `
+                    <div>
+                        <div class="flex justify-between mb-1"><span class="text-sm font-bold text-slate-700">${name}</span><span class="text-sm font-bold text-blue-600">${count}</span></div>
+                        <div class="w-full bg-slate-100 rounded-full h-2"><div class="bg-blue-500 h-2 rounded-full" style="width: ${(count/max)*100}%"></div></div>
+                    </div>`).join('');
+            }
+
+            // Patient by status
+            const byStatus = { pending: 0, approved: 0, rejected: 0 };
+            myPatients.forEach(p => { if (byStatus[p.status] !== undefined) byStatus[p.status]++; });
+            const statusContainer = document.getElementById('patientByStatus');
+            const total = myPatients.length;
+            if (total === 0) {
+                statusContainer.innerHTML = '<p class="text-slate-500 text-center py-6">لا توجد طلبات كمريض.</p>';
+            } else {
+                const labels = { pending: 'قيد الانتظار', approved: 'موافق عليها', rejected: 'مرفوضة' };
+                const colors = { pending: 'bg-amber-500', approved: 'bg-emerald-500', rejected: 'bg-red-500' };
+                statusContainer.innerHTML = Object.entries(byStatus).map(([k, v]) => `
+                    <div>
+                        <div class="flex justify-between mb-1"><span class="text-sm font-bold text-slate-700">${labels[k]}</span><span class="text-sm font-bold">${v}</span></div>
+                        <div class="w-full bg-slate-100 rounded-full h-2"><div class="${colors[k]} h-2 rounded-full" style="width: ${total > 0 ? (v/total)*100 : 0}%"></div></div>
+                    </div>`).join('');
+            }
+
+            // Appointments table
+            const approvedReqs = myReqs.filter(r => r.status === 'approved');
+            const tbody = document.getElementById('appointmentsReportBody');
+            if (approvedReqs.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500">لا توجد مواعيد محددة.</td></tr>';
+            } else {
+                tbody.innerHTML = approvedReqs.map(r => {
+                    const h = hospitals.find(ho => String(ho.id) === String(r.hospitalId));
+                    return `<tr class="hover:bg-slate-50"><td class="p-4 font-bold">${h ? h.name : (r.hospitalName || '-')}</td><td class="p-4"><span class="bg-red-50 text-red-600 px-3 py-1 rounded-full text-sm font-bold">${r.bloodType}</span></td><td class="p-4 text-slate-500">${r.date || '-'}</td><td class="p-4 font-bold text-blue-600">${r.appointmentDate || '-'}</td><td class="p-4"><span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold">تمت الموافقة</span></td></tr>`;
+                }).join('');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', renderUserReports);
+    </script>
+</body>
+</html>

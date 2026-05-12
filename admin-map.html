@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>خريطة المتبرعين | بنك الدم المصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; }
+        #map { height: calc(100vh - 200px); min-height: 450px; border-radius: 1.5rem; }
+        .legend-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <nav class="fixed w-full top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center h-16">
+                <a href="admin-dashboard.html" class="flex items-center gap-2 sm:gap-3 cursor-pointer group site-logo flex-shrink-0 min-w-0">
+                    <div class="relative flex-shrink-0">
+                        <img src="logo.svg" alt="بنك الدم المصري" class="logo-img drop-shadow-lg">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="logo-title font-extrabold text-slate-800 leading-none">بنك الدم</h1>
+                        <p class="logo-subtitle text-[10px] text-red-600 font-bold mt-1 tracking-wider uppercase">لوحة الأدمن</p>
+                    </div>
+                </a>
+                <div class="flex items-center gap-3">
+                    <a href="admin-dashboard.html" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl font-bold hover:bg-slate-200 transition text-sm">
+                        <i class="fa-solid fa-arrow-right ml-1"></i> العودة للوحة التحكم
+                    </a>
+                    <a href="admin-reports.html" class="bg-red-600 text-white px-4 py-2 rounded-xl font-bold hover:bg-red-700 transition text-sm">
+                        <i class="fa-solid fa-chart-bar ml-1"></i> التقارير
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20">
+        <div class="container mx-auto px-6 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold text-slate-800 flex items-center gap-3">
+                        <div class="w-12 h-12 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-map-location-dot"></i>
+                        </div>
+                        خريطة توزيع المتبرعين
+                    </h1>
+                    <p class="text-slate-500 mt-1 mr-16">توزيع جغرافي لجميع المتبرعين المسجلين على مستوى الجمهورية</p>
+                </div>
+                <div id="mapStats" class="flex gap-3 flex-wrap"></div>
+            </div>
+
+            <!-- Blood Type Filter -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 mb-6 flex flex-wrap gap-3 items-center">
+                <span class="font-bold text-slate-700 text-sm"><i class="fa-solid fa-filter ml-2 text-red-500"></i>تصفية حسب الفصيلة:</span>
+                <button onclick="filterMap('all')" id="filter-all" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-red-600 text-white transition">الكل</button>
+                <button onclick="filterMap('A+')" id="filter-A+" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">A+</button>
+                <button onclick="filterMap('A-')" id="filter-A-" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">A-</button>
+                <button onclick="filterMap('B+')" id="filter-B+" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">B+</button>
+                <button onclick="filterMap('B-')" id="filter-B-" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">B-</button>
+                <button onclick="filterMap('AB+')" id="filter-AB+" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">AB+</button>
+                <button onclick="filterMap('AB-')" id="filter-AB-" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">AB-</button>
+                <button onclick="filterMap('O+')" id="filter-O+" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">O+</button>
+                <button onclick="filterMap('O-')" id="filter-O-" class="filter-btn px-4 py-1.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-red-50 transition">O-</button>
+            </div>
+
+            <!-- Map -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-4">
+                <div id="map"></div>
+            </div>
+
+            <!-- Donors Table -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-6 mt-6">
+                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-list text-slate-500"></i>
+                    قائمة المتبرعين المعروضين على الخريطة
+                    <span id="donorCount" class="bg-red-100 text-red-700 text-sm px-3 py-0.5 rounded-full font-bold"></span>
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right border-collapse text-sm">
+                        <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                            <tr>
+                                <th class="p-3 font-bold">الاسم</th>
+                                <th class="p-3 font-bold">الفصيلة</th>
+                                <th class="p-3 font-bold">المدينة / المحافظة</th>
+                                <th class="p-3 font-bold">الهاتف</th>
+                                <th class="p-3 font-bold">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donorTableBody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-white py-6 mt-auto">
+        <div class="container mx-auto px-6 text-center text-slate-500 text-sm">
+            لوحة تحكم الأدمن — خريطة المتبرعين &copy; 2026 | بنك الدم المصري
+        </div>
+    </footer>
+
+    <div id="toast-container" class="fixed bottom-8 left-8 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <script src="js/main.js"></script>
+    <script>
+        const CITY_COORDS = {
+            'القاهرة':       [30.0444, 31.2357],
+            'الجيزة':        [30.0131, 31.2089],
+            'الإسكندرية':    [31.2001, 29.9187],
+            'المنصورة':      [31.0409, 31.3785],
+            'أسيوط':         [27.1783, 31.1859],
+            'طنطا':          [30.7865, 31.0004],
+            'الشرقية':       [30.7429, 31.8761],
+            'الغربية':       [30.8545, 31.0009],
+            'الدقهلية':      [31.0409, 31.3785],
+            'سوهاج':         [26.5569, 31.6948],
+            'قنا':           [26.1551, 32.7160],
+            'الأقصر':        [25.6872, 32.6396],
+            'أسوان':         [24.0889, 32.8998],
+            'بورسعيد':       [31.2565, 32.2841],
+            'السويس':        [29.9668, 32.5498],
+            'بني سويف':      [28.8938, 31.1142],
+            'المنيا':        [28.0871, 30.7618],
+            'الفيوم':        [29.3084, 30.8428],
+            'قليوبية':       [30.3291, 31.2171],
+            'دمياط':         [31.4165, 31.8133],
+            'الإسماعيلية':   [30.5965, 32.2715],
+            'كفر الشيخ':     [31.1107, 30.9388],
+            'البحيرة':       [30.8585, 30.3422],
+            'شمال سيناء':    [30.7710, 33.6105],
+            'جنوب سيناء':    [28.2513, 34.1562],
+            'مطروح':         [31.3543, 27.2373],
+            'الوادي الجديد': [24.5456, 28.1788],
+            'البحر الأحمر':  [27.2578, 33.8116],
+        };
+
+        const BLOOD_COLORS = {
+            'A+':  '#ef4444', 'A-':  '#f97316',
+            'B+':  '#8b5cf6', 'B-':  '#ec4899',
+            'AB+': '#06b6d4', 'AB-': '#0ea5e9',
+            'O+':  '#22c55e', 'O-':  '#14b8a6',
+        };
+
+        let map;
+        let allMarkers = [];
+        let allDonors = [];
+        let currentFilter = 'all';
+
+        function getCityCoords(donor) {
+            const city = donor.city || donor.governorate || donor.address || '';
+            for (const [key, coords] of Object.entries(CITY_COORDS)) {
+                if (city.includes(key)) return coords;
+            }
+            const fallbacks = ['القاهرة', 'الجيزة', 'الإسكندرية', 'المنصورة', 'طنطا', 'أسيوط'];
+            const fb = fallbacks[Math.abs(hashStr(donor.fullName || '')) % fallbacks.length];
+            return CITY_COORDS[fb] || [30.0444, 31.2357];
+        }
+
+        function hashStr(s) {
+            let h = 0;
+            for (let i = 0; i < s.length; i++) h = (h << 5) - h + s.charCodeAt(i);
+            return h;
+        }
+
+        function jitter(coord) {
+            return coord + (Math.random() - 0.5) * 0.08;
+        }
+
+        function createCircleIcon(bloodType) {
+            const color = BLOOD_COLORS[bloodType] || '#ef4444';
+            return L.divIcon({
+                className: '',
+                html: `<div style="
+                    width:32px;height:32px;border-radius:50%;
+                    background:${color};
+                    border:3px solid white;
+                    box-shadow:0 2px 8px rgba(0,0,0,0.4);
+                    display:flex;align-items:center;justify-content:center;
+                    color:white;font-weight:900;font-size:9px;
+                    font-family:Cairo,sans-serif;
+                    line-height:1;text-align:center;
+                ">${bloodType}</div>`,
+                iconSize: [32, 32],
+                iconAnchor: [16, 16],
+                popupAnchor: [0, -18]
+            });
+        }
+
+        function renderMap(donors) {
+            allMarkers.forEach(m => map.removeLayer(m));
+            allMarkers = [];
+
+            donors.forEach(donor => {
+                const base = getCityCoords(donor);
+                const lat = jitter(base[0]);
+                const lng = jitter(base[1]);
+                const color = BLOOD_COLORS[donor.bloodType] || '#ef4444';
+                const statusBadge = donor.adminStatus === 'approved'
+                    ? '<span style="background:#dcfce7;color:#16a34a;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;">معتمد</span>'
+                    : '<span style="background:#fef3c7;color:#d97706;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:bold;">قيد المراجعة</span>';
+                const marker = L.marker([lat, lng], { icon: createCircleIcon(donor.bloodType) });
+                marker.bindPopup(`
+                    <div style="font-family:Cairo,sans-serif;direction:rtl;text-align:right;min-width:180px;">
+                        <p style="font-weight:900;font-size:15px;color:#1e293b;margin-bottom:6px;">${donor.fullName || '-'}</p>
+                        <p style="color:${color};font-weight:900;font-size:20px;margin-bottom:4px;">${donor.bloodType}</p>
+                        <p style="color:#64748b;font-size:12px;margin-bottom:2px;"><b>المدينة:</b> ${donor.city || donor.governorate || '-'}</p>
+                        <p style="color:#64748b;font-size:12px;margin-bottom:4px;"><b>الهاتف:</b> ${donor.phone || '-'}</p>
+                        ${statusBadge}
+                    </div>
+                `, { maxWidth: 220 });
+                marker.addTo(map);
+                allMarkers.push(marker);
+                marker._donorBloodType = donor.bloodType;
+            });
+
+            document.getElementById('donorCount').textContent = donors.length + ' متبرع';
+            renderDonorTable(donors);
+            updateStats(donors);
+        }
+
+        function renderDonorTable(donors) {
+            const tbody = document.getElementById('donorTableBody');
+            if (donors.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-500">لا يوجد متبرعون مطابقون.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = donors.map(d => {
+                const color = BLOOD_COLORS[d.bloodType] || '#ef4444';
+                const stBadge = d.adminStatus === 'approved'
+                    ? '<span class="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">معتمد</span>'
+                    : '<span class="bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full font-bold">قيد المراجعة</span>';
+                return `<tr class="hover:bg-slate-50 transition">
+                    <td class="p-3 font-bold text-slate-800">${d.fullName || '-'}</td>
+                    <td class="p-3"><span style="background:${color}20;color:${color}" class="px-3 py-0.5 rounded-full text-sm font-black">${d.bloodType}</span></td>
+                    <td class="p-3 text-slate-600">${d.city || d.governorate || '-'}</td>
+                    <td class="p-3 text-slate-600">${d.phone || '-'}</td>
+                    <td class="p-3">${stBadge}</td>
+                </tr>`;
+            }).join('');
+        }
+
+        function updateStats(donors) {
+            const counts = {};
+            donors.forEach(d => { counts[d.bloodType] = (counts[d.bloodType] || 0) + 1; });
+            const statsEl = document.getElementById('mapStats');
+            const topTypes = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4);
+            statsEl.innerHTML = topTypes.map(([bt, n]) => {
+                const color = BLOOD_COLORS[bt] || '#ef4444';
+                return `<div class="flex items-center gap-2 bg-white rounded-xl px-3 py-2 shadow-sm border border-slate-100">
+                    <span style="background:${color}" class="w-3 h-3 rounded-full inline-block"></span>
+                    <span class="font-bold text-slate-800">${bt}</span>
+                    <span class="text-slate-500 text-sm">${n} متبرع</span>
+                </div>`;
+            }).join('') + `<div class="flex items-center gap-2 bg-red-600 text-white rounded-xl px-3 py-2 shadow-sm">
+                <i class="fa-solid fa-users text-sm"></i>
+                <span class="font-bold">الإجمالي: ${donors.length}</span>
+            </div>`;
+        }
+
+        function filterMap(bloodType) {
+            currentFilter = bloodType;
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('bg-red-600', 'text-white');
+                b.classList.add('bg-slate-100', 'text-slate-700');
+            });
+            const activeBtn = document.getElementById('filter-' + bloodType);
+            if (activeBtn) {
+                activeBtn.classList.add('bg-red-600', 'text-white');
+                activeBtn.classList.remove('bg-slate-100', 'text-slate-700');
+            }
+            const filtered = bloodType === 'all' ? allDonors : allDonors.filter(d => d.bloodType === bloodType);
+            renderMap(filtered);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!isAdminLoggedIn()) { window.location.href = 'admin-login.html'; return; }
+
+            map = L.map('map', { center: [27.0, 30.5], zoom: 6, zoomControl: true });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                maxZoom: 19
+            }).addTo(map);
+
+            allDonors = getDonors();
+            renderMap(allDonors);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة تحكم المستشفى | بنك الدم المصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="style.css">
+    <style>body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; }</style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { brand: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b', 900: '#7f1d1d' }, dark: '#0f172a' },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'], tajawal: ['Tajawal', 'sans-serif'] },
+                    boxShadow: { 'glow': '0 0 20px rgba(239, 68, 68, 0.5)', 'card': '0 10px 30px -5px rgba(0, 0, 0, 0.1)' }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <nav class="fixed w-full top-0 z-50 glass" id="navbar">
+        <div class="container mx-auto px-4 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-2 sm:gap-3 cursor-pointer group site-logo flex-shrink-0 min-w-0">
+                    <div class="relative flex-shrink-0">
+                        <img src="logo.svg" alt="بنك الدم المصري" class="logo-img drop-shadow-lg">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="logo-title font-extrabold text-slate-800 leading-none">بنك الدم</h1>
+                        <p class="logo-subtitle text-[10px] text-red-600 font-bold mt-1 tracking-wider uppercase">حياة جديدة لكل قطرة</p>
+                    </div>
+                </a>
+                </a>
+                <div class="hidden md:flex items-center gap-1">
+                    <a href="index.html" class="nav-item px-5 py-2.5 rounded-full font-bold text-base text-slate-600 hover:text-red-600 transition">الرئيسية</a>
+                    <a href="Patient_page.html" class="nav-item px-5 py-2.5 rounded-full font-bold text-base text-slate-600 hover:text-red-600 transition">المريض</a>
+                    <a href="search.html" class="nav-item px-5 py-2.5 rounded-full font-bold text-base text-slate-600 hover:text-red-600 transition">البحث</a>
+                    <a href="hospital-reports.html" class="nav-item px-5 py-2.5 rounded-full font-bold text-base text-slate-600 hover:text-red-600 transition"><i class="fa-solid fa-chart-pie ml-1"></i>التقارير</a>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="hospital-reports.html" class="hidden md:flex items-center gap-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-xl font-bold hover:bg-slate-200 transition text-sm">
+                        <i class="fa-solid fa-chart-pie"></i> التقارير
+                    </a>
+                    <button onclick="logout()" class="bg-slate-200 text-slate-700 px-5 py-2.5 rounded-xl font-bold hover:bg-slate-300 transition">خروج</button>
+                </div>
+                <button class="md:hidden text-2xl text-slate-700 p-2" onclick="toggleMobileMenu()">
+                    <i class="fa-solid fa-bars-staggered" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full left-0 shadow-xl overflow-hidden">
+            <div class="p-4 flex flex-col gap-2">
+                <a href="index.html" class="p-3 font-bold text-slate-700">الرئيسية</a>
+                <a href="Patient_page.html" class="p-3 font-bold text-slate-700">المريض</a>
+                <a href="hospital-reports.html" class="p-3 font-bold text-slate-700">التقارير</a>
+                <button onclick="logout()" class="p-3 font-bold text-red-600 text-right">خروج</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20 min-h-screen">
+        <section class="py-16 container mx-auto px-4">
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center text-3xl shadow-lg">
+                        <i class="fa-solid fa-hospital"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-3xl font-bold" id="hospitalName">لوحة تحكم المستشفى</h2>
+                        <p class="text-slate-500 mt-1">رقم الترخيص: <span id="hospitalLicense" class="text-slate-700 font-bold">-</span></p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <a href="hospital-reports.html" class="bg-slate-700 text-white px-5 py-2.5 rounded-xl font-bold hover:bg-slate-800 transition flex items-center gap-2 text-sm">
+                        <i class="fa-solid fa-chart-pie"></i> التقارير
+                    </a>
+                    <button onclick="logout()" class="bg-slate-200 text-slate-700 px-6 py-3 rounded-xl font-bold hover:bg-slate-300 transition">خروج</button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-6">
+
+                <!-- العمود الأيمن الرئيسي (col-span-2) -->
+                <div class="lg:col-span-2 space-y-6">
+
+                    <!-- مخزون الدم -->
+                    <div class="bg-white rounded-3xl shadow-card p-6 border border-slate-100">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-droplet text-red-500"></i> إدارة مخزون الدم</h3>
+                        <div id="inventoryGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <p class="text-slate-500 text-center py-6 col-span-full">جاري التحميل...</p>
+                        </div>
+                    </div>
+
+                    <!-- استمارات التبرع -->
+                    <div class="bg-white rounded-3xl shadow-card p-5 border border-slate-100">
+                        <h3 class="text-xl font-bold mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-clipboard-list text-blue-600"></i>
+                            استمارات التبرع الواردة
+                            <span id="questionnaireBadge" class="hidden bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full font-bold mr-2">0</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-3">الاستمارات الطبية المرسلة من المتبرعين — يمكنك مراجعتها والموافقة أو الرفض</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-sm">
+                                    <tr>
+                                        <th class="p-3 font-bold">اسم المتبرع</th>
+                                        <th class="p-3 font-bold">الفصيلة</th>
+                                        <th class="p-3 font-bold">الهاتف</th>
+                                        <th class="p-3 font-bold">التاريخ</th>
+                                        <th class="p-3 font-bold">الحالة</th>
+                                        <th class="p-3 font-bold text-center">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hospitalQuestionnairesBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- سجلات المرضى -->
+                    <div class="bg-white rounded-3xl shadow-card p-6 border border-slate-100">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-bed-pulse text-purple-600"></i>
+                            سجلات المرضى المسجلين
+                            <span id="patientsBadge" class="hidden bg-purple-500 text-white text-xs px-2 py-0.5 rounded-full font-bold mr-2">0</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-3">المرضى الذين أرسلوا طلباتهم لهذه المستشفى — اضغط <span class="text-blue-600 font-bold">عرض المزيد</span> لرؤية كامل بياناتهم ومستنداتهم</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3 font-bold">م</th>
+                                        <th class="p-3 font-bold">الاسم</th>
+                                        <th class="p-3 font-bold">الفصيلة</th>
+                                        <th class="p-3 font-bold">الهاتف</th>
+                                        <th class="p-3 font-bold">الكمية</th>
+                                        <th class="p-3 font-bold">الحالة</th>
+                                        <th class="p-3 font-bold">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hospitalPatientsBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- أرشيف المرضى -->
+                    <div class="bg-white rounded-3xl shadow-card p-6 border border-slate-100">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-box-archive text-purple-600"></i>
+                            أرشيف المرضى (المعتمدون / المرفوضون)
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3 font-bold">الاسم</th>
+                                        <th class="p-3 font-bold">الفصيلة</th>
+                                        <th class="p-3 font-bold">الهاتف</th>
+                                        <th class="p-3 font-bold">الكمية</th>
+                                        <th class="p-3 font-bold">الحالة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hospitalPatientsArchiveBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- طلبات الاستغاثة -->
+                    <div class="bg-white rounded-3xl shadow-card p-5 border border-slate-100">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-amber-500"></i> طلبات الاستغاثة</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3 font-bold">الفصيلة</th>
+                                        <th class="p-3 font-bold">الكمية</th>
+                                        <th class="p-3 font-bold">الأولوية</th>
+                                        <th class="p-3 font-bold">التاريخ</th>
+                                        <th class="p-3 font-bold">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="emergencyRequestsBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- المتبرعون -->
+                    <div class="bg-white rounded-3xl shadow-card p-5 border border-slate-100">
+                        <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-hand-holding-heart text-emerald-500"></i> المتبرعون (مسجلون ومعتمدون)</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-3 font-bold">الاسم</th>
+                                        <th class="p-3 font-bold">الفصيلة</th>
+                                        <th class="p-3 font-bold">الهاتف</th>
+                                        <th class="p-3 font-bold">المدينة</th>
+                                        <th class="p-3 font-bold">الموعد</th>
+                                        <th class="p-3 font-bold">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hospitalDonorsBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- العمود الأيسر (الشمال) — إشعارات + طلبات الدم + قائمة الانتظار -->
+                <div class="space-y-6">
+
+                    <!-- إشعارات التسجيلات -->
+                    <div class="bg-white rounded-3xl shadow-card p-6 border border-slate-100">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-bell text-emerald-500"></i>
+                            إشعارات التسجيلات
+                            <span id="notifBadge" class="hidden bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-bold">0</span>
+                        </h3>
+                        <div id="hospitalNotifications" class="space-y-3">
+                            <p class="text-slate-500 text-center py-4 text-sm">لا يوجد تسجيلات جديدة اليوم.</p>
+                        </div>
+                    </div>
+
+                    <!-- طلبات الدم الواردة -->
+                    <div class="bg-white rounded-3xl shadow-card p-5 border border-slate-100">
+                        <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-hand-holding-medical text-emerald-600"></i>
+                            طلبات الدم (متبرعون)
+                            <span id="bloodReqBadge" class="hidden bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-bold mr-2">0</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-3">حدد موعد التبرع عند الموافقة على الطلب</p>
+                        <div class="space-y-3" id="bloodRequestsBody"></div>
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <h4 class="text-sm font-bold text-slate-600 mb-3 flex items-center gap-1"><i class="fa-solid fa-box-archive text-emerald-600 text-xs"></i> الأرشيف</h4>
+                            <div class="space-y-2" id="bloodRequestsArchiveBody"></div>
+                        </div>
+                    </div>
+
+                    <!-- قائمة الانتظار -->
+                    <div class="bg-white rounded-3xl shadow-card p-5 border border-slate-100">
+                        <h3 class="text-lg font-bold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-list-ol text-blue-500"></i>
+                            قائمة الانتظار
+                        </h3>
+                        <div class="overflow-x-auto mb-3">
+                            <table class="w-full text-right border-collapse text-sm">
+                                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                    <tr>
+                                        <th class="p-2 font-bold">م</th>
+                                        <th class="p-2 font-bold">الاسم</th>
+                                        <th class="p-2 font-bold">الفصيلة</th>
+                                        <th class="p-2 font-bold">الكمية</th>
+                                        <th class="p-2 font-bold">إجراء</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hospitalWaitingBody" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- إضافة مريض للانتظار -->
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <h4 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-1"><i class="fa-solid fa-user-plus text-blue-500 text-xs"></i> إضافة مريض للانتظار</h4>
+                            <form onsubmit="handleAddWaitingPatient(event)" class="space-y-3 text-right">
+                                <input type="text" id="waitName" required placeholder="اسم المريض" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <select id="waitBlood" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm">
+                                        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                                    </select>
+                                    <input type="number" id="waitQuantity" min="1" value="1" placeholder="وحدات" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm text-center">
+                                </div>
+                                <button type="submit" class="w-full bg-blue-600 text-white font-bold py-2.5 rounded-xl hover:bg-blue-700 transition text-sm">إضافة للانتظار</button>
+                            </form>
+                        </div>
+
+                        <!-- أرشيف قائمة الانتظار -->
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <h4 class="text-sm font-bold text-slate-600 mb-3 flex items-center gap-1"><i class="fa-solid fa-box-archive text-blue-600 text-xs"></i> أرشيف المكتملين</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-right border-collapse text-sm">
+                                    <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                                        <tr>
+                                            <th class="p-2 font-bold">الاسم</th>
+                                            <th class="p-2 font-bold">الفصيلة</th>
+                                            <th class="p-2 font-bold">التاريخ</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="hospitalWaitingArchiveBody" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- طلب دم طارئ -->
+                    <div class="bg-white rounded-3xl shadow-card p-5 border border-red-100 border-2">
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-red-500"></i> طلب دم طارئ</h3>
+                        <form onsubmit="handleAddEmergencyRequest(event)" class="space-y-3 text-right">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold mb-1 text-slate-600">الفصيلة</label>
+                                    <select id="reqBloodType" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm">
+                                        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+                                        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold mb-1 text-slate-600">الكمية</label>
+                                    <input type="number" id="reqQuantity" min="1" value="1" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm text-center">
+                                </div>
+                            </div>
+                            <select id="reqUrgency" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm">
+                                <option value="urgent">🔴 عاجل</option>
+                                <option value="normal">🟡 عادي</option>
+                            </select>
+                            <button type="submit" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl hover:bg-red-700 transition text-sm">رفع الطلب</button>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-900 text-white pt-16 pb-8 mt-auto">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-3 gap-12 mb-12 text-center md:text-right">
+                <div>
+                    <h2 class="text-2xl font-bold mb-4">بنك الدم المصري</h2>
+                    <p class="text-slate-400">مشروع تخرج يهدف لإنقاذ الأرواح وتسهيل عملية التبرع بالدم في كافة أنحاء مصر.</p>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-6 text-red-500">المعلومات الطبية</h3>
+                    <ul class="space-y-3 text-slate-300">
+                        <li><a href="terms.html" class="hover:text-white">شروط التبرع بالدم</a></li>
+                        <li><a href="benefits.html" class="hover:text-white">فوائد التبرع الصحية</a></li>
+                        <li><a href="risks.html" class="hover:text-white">موانع التبرع</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold mb-6 text-red-500">تواصل معنا</h3>
+                    <p class="text-slate-300"><i class="fa-solid fa-phone text-red-500 ml-2"></i> الخط الساخن: 19999</p>
+                    <p class="text-slate-300 mt-2"><i class="fa-solid fa-envelope text-red-500 ml-2"></i> support@bloodbank.eg</p>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 pt-8 text-center text-slate-500">جميع الحقوق محفوظة &copy; 2026</div>
+        </div>
+    </footer>
+
+    <div id="toast-container" class="fixed bottom-8 left-8 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <script src="js/main.js"></script>
+    <script src="js/hospital.js"></script>
+    <script>
+        function clearAllHospitalData() {
+            if (!confirm('هل أنت متأكد من مسح جميع الطلبات؟')) return;
+            const auth = getAuth();
+            if (!auth || auth.role !== 'hospital') return;
+            const hospitalId = auth.user.id;
+            setData('bloodBank_bloodRequests', getBloodRequests().filter(r => String(r.hospitalId) !== String(hospitalId)));
+            setData('bloodBank_emergencyRequests', getEmergencyRequests().filter(r => r.hospitalId !== hospitalId));
+            setData('bloodBank_waitingList', getWaitingList().filter(p => String(p.hospitalId) !== String(hospitalId)));
+            showToast('تم مسح جميع الطلبات بنجاح');
+            renderHospitalDashboard();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const auth = getAuth();
+            if (!auth || auth.role !== 'hospital') { window.location.href = 'login.html'; return; }
+            document.getElementById('hospitalName').textContent = auth.user.name;
+            document.getElementById('hospitalLicense').textContent = auth.user.license || '-';
+            renderHospitalDashboard();
+            renderHospitalQuestionnaires(auth.user.id);
+        });
+    </script>
+
+    <!-- Chatbot Widget -->
+    <div id="chatbot-widget" class="fixed bottom-6 left-6 z-[90]">
+        <button onclick="toggleChatbot()" class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-700 rounded-full shadow-glow-red flex items-center justify-center text-white text-2xl hover:scale-110 transition transform">
+            <i class="fa-solid fa-robot" id="chatbotIcon"></i>
+        </button>
+        <div id="chatbotPanel" class="hidden absolute bottom-20 left-0 w-80 bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-600 to-red-700 p-4 text-white">
+                <h4 class="font-bold"><i class="fa-solid fa-robot ml-2"></i> مساعد بنك الدم</h4>
+            </div>
+            <div id="chatbotMessages" class="h-48 overflow-y-auto p-4 space-y-3 bg-slate-50">
+                <div class="flex gap-2">
+                    <div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-600 shrink-0"><i class="fa-solid fa-robot text-xs"></i></div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-slate-700">مرحباً! أنا هنا لمساعدة فريق المستشفى.</div>
+                </div>
+            </div>
+            <div class="p-3 bg-white border-t border-slate-100 flex gap-2">
+                <input type="text" id="chatbotInput" placeholder="اكتب رسالتك..." class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 outline-none text-sm text-right" onkeypress="if(event.key==='Enter')sendChatbotMessage()">
+                <button onclick="sendChatbotMessage()" class="w-10 h-10 bg-red-600 text-white rounded-xl flex items-center justify-center hover:bg-red-700 transition"><i class="fa-solid fa-paper-plane text-sm"></i></button>
+            </div>
+        </div>
+    </div>
+    <script>
+        function toggleChatbot() {
+            const panel = document.getElementById('chatbotPanel');
+            const icon = document.getElementById('chatbotIcon');
+            panel.classList.toggle('hidden');
+            icon.className = panel.classList.contains('hidden') ? 'fa-solid fa-robot' : 'fa-solid fa-xmark';
+        }
+        function sendChatbotMessage() {
+            const input = document.getElementById('chatbotInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const container = document.getElementById('chatbotMessages');
+            container.innerHTML += `<div class="flex gap-2 flex-row-reverse"><div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center text-slate-600 shrink-0"><i class="fa-solid fa-user text-xs"></i></div><div class="bg-red-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm text-sm">${msg}</div></div>`;
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+            setTimeout(() => {
+                const reply = msg.includes('موعد') ? 'يمكنك تحديد موعد التبرع عند الموافقة على طلب الدم.' : msg.includes('مريض') ? 'سجلات المرضى تظهر في قسم "سجلات المرضى المسجلين". اضغط عرض المزيد لرؤية التفاصيل.' : 'يمكنني مساعدتك في إدارة المستشفى. ما هو استفسارك؟';
+                container.innerHTML += `<div class="flex gap-2"><div class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-600 shrink-0"><i class="fa-solid fa-robot text-xs"></i></div><div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm text-slate-700">${reply}</div></div>`;
+                container.scrollTop = container.scrollHeight;
+            }, 600);
+        }
+    </script>
+</body>
+</html>

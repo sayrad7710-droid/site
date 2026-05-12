@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>دخول الأدمن | بنك الدم المصري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="style.css">
+    <style>body { font-family: 'Cairo', sans-serif; background-color: #f3f4f6; }</style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { brand: { 50: '#fff1f2', 100: '#ffe4e6', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b', 900: '#7f1d1d' }, dark: '#0f172a' },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'], tajawal: ['Tajawal', 'sans-serif'] },
+                    boxShadow: { 'glow': '0 0 20px rgba(239, 68, 68, 0.5)', 'card': '0 10px 30px -5px rgba(0, 0, 0, 0.1)' }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen">
+
+    <nav class="fixed w-full top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-100 shadow-sm" id="navbar">
+        <div class="container mx-auto px-4 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="index.html" class="flex items-center gap-2 sm:gap-3 cursor-pointer group site-logo flex-shrink-0 min-w-0">
+                    <div class="relative flex-shrink-0">
+                        <img src="logo.svg" alt="بنك الدم المصري" class="logo-img drop-shadow-lg">
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="logo-title font-extrabold text-slate-800 leading-none">بنك الدم</h1>
+                        <p class="logo-subtitle text-[10px] text-red-600 font-bold mt-1 tracking-wider uppercase">حياة جديدة لكل قطرة</p>
+                    </div>
+                </a>
+                <a href="index.html" class="hidden md:flex items-center gap-2 px-5 py-2.5 bg-slate-100 rounded-xl font-bold text-slate-600 hover:bg-slate-200 transition">
+                    <i class="fa-solid fa-arrow-right"></i> العودة للرئيسية
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow pt-20 flex items-center justify-center min-h-screen py-12">
+        <div class="container mx-auto px-4">
+            <div class="max-w-md mx-auto">
+                <div class="bg-white rounded-3xl shadow-card p-8 border border-slate-100 animate__animated animate__fadeInUp">
+                    <div class="text-center mb-8">
+                        <div class="w-20 h-20 bg-gradient-to-br from-slate-700 to-slate-900 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                            <i class="fa-solid fa-shield-halved text-white text-4xl"></i>
+                        </div>
+                        <h2 class="text-3xl font-black text-slate-800">لوحة الإدارة</h2>
+                        <p class="text-slate-500 mt-2">دخول المشرف العام على النظام</p>
+                        <div class="mt-3 inline-flex items-center gap-2 bg-amber-50 text-amber-600 px-4 py-2 rounded-full text-sm font-bold border border-amber-100">
+                            <i class="fa-solid fa-lock"></i>
+                            منطقة مقيدة — موظفون فقط
+                        </div>
+                    </div>
+
+                    <form onsubmit="handleAdminLogin(event)" class="space-y-5 text-right">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-envelope text-slate-400 ml-2"></i>
+                                البريد الإلكتروني
+                            </label>
+                            <input type="email" id="adminEmail" placeholder="admin@bloodbank.eg"
+                                class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-right outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition font-bold"
+                                required>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-2">
+                                <i class="fa-solid fa-key text-slate-400 ml-2"></i>
+                                كلمة المرور
+                            </label>
+                            <div class="relative">
+                                <input type="password" id="adminPass" placeholder="••••••••"
+                                    class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-right outline-none focus:border-red-500 focus:ring-2 focus:ring-red-100 transition font-bold pr-4 pl-12"
+                                    required>
+                                <button type="button" onclick="toggleAdminPass()" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition">
+                                    <i class="fa-solid fa-eye" id="togglePassIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 text-xs text-blue-600 leading-relaxed">
+                            <i class="fa-solid fa-circle-info ml-1"></i>
+                            بيانات الاختبار: البريد الإلكتروني
+                            <span class="font-mono font-bold">admin@bloodbank.eg</span>
+                            وكلمة المرور
+                            <span class="font-mono font-bold">admin123</span>
+                        </div>
+
+                        <button type="submit"
+                            class="w-full py-4 bg-gradient-to-l from-slate-800 to-slate-900 hover:from-slate-900 hover:to-black text-white font-black text-lg rounded-2xl shadow-lg hover:shadow-xl transition transform hover:-translate-y-0.5">
+                            <i class="fa-solid fa-right-to-bracket ml-2"></i>
+                            دخول لوحة الإدارة
+                        </button>
+                    </form>
+
+                    <div class="flex items-center gap-3 my-6">
+                        <div class="h-px flex-1 bg-slate-100"></div>
+                        <span class="text-slate-400 text-sm font-bold">أو</span>
+                        <div class="h-px flex-1 bg-slate-100"></div>
+                    </div>
+
+                    <div class="flex gap-3">
+                        <a href="login.html" class="flex-1 py-3 text-center bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-100 transition text-sm">
+                            <i class="fa-solid fa-user ml-1"></i> دخول المتبرع
+                        </a>
+                        <a href="hospital-login.html" class="flex-1 py-3 text-center bg-slate-50 border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-100 transition text-sm">
+                            <i class="fa-solid fa-hospital ml-1"></i> دخول المستشفى
+                        </a>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-center text-slate-400 text-xs">
+                    <i class="fa-solid fa-shield-check ml-1 text-emerald-500"></i>
+                    جلسة مؤمنة — بيانات الدخول مشفرة ومحمية
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container" class="fixed bottom-8 left-8 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <script src="js/main.js"></script>
+    <script src="js/hospital.js"></script>
+    <script>
+        function toggleAdminPass() {
+            const pass = document.getElementById('adminPass');
+            const icon = document.getElementById('togglePassIcon');
+            if (pass.type === 'password') {
+                pass.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash';
+            } else {
+                pass.type = 'password';
+                icon.className = 'fa-solid fa-eye';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            if (isAdminLoggedIn()) window.location.href = 'admin-dashboard.html';
+        });
+    </script>
+</body>
+</html>

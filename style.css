@@ -1,0 +1,252 @@
+html, body {
+    overflow-x: hidden;
+}
+
+body {
+    background-color: #f8fafc;
+    scroll-behavior: smooth;
+}
+
+
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+
+::-webkit-scrollbar-thumb {
+    background: #ef4444;
+    border-radius: 10px;
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.90);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.form-input {
+    transition: all 0.3s ease;
+    border: 2px solid #e2e8f0;
+}
+
+.form-input:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1);
+}
+
+.animate-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.modal-overlay {
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(4px);
+}
+
+.step-card {
+    border: 1px solid rgba(226, 232, 240, 0.5);
+}
+.step-card:hover {
+    transform: translateY(-10px);
+}
+
+.text-glow-red {
+    text-shadow: 0 0 40px rgba(239, 68, 68, 0.3);
+}
+
+.shadow-glow-red {
+    box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+}
+/* 1. حماية اللوجو: منع الخلفية والظل عن الرابط (وليس الأيقونة) */
+#navbar a.site-logo:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    border: none !important;
+}
+
+/* التأكد من أن الأيقونة الحمراء لا تتاثر بـ background: none */
+#navbar a.site-logo .logo-icon {
+    background: linear-gradient(to bottom right, #ef4444, #b91c1c) !important;
+}
+
+/* 2. تأثير الـ Hover المطور لجميع العناصر (باستثناء اللوجو) */
+#navbar a[href]:not(.site-logo):hover,
+.nav-item:hover,
+#mobile-menu a:not(.site-logo):hover {
+    color: #dc2626 !important;
+    transform: translateY(-2px) scale(1.05);
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.12), rgba(239, 68, 68, 0.08)) !important;
+    box-shadow: 
+        0 10px 25px rgba(220, 38, 38, 0.2),
+        0 0 0 4px rgba(220, 38, 38, 0.05) !important;
+    border: 1px solid rgba(220, 38, 38, 0.2) !important;
+    border-radius: 9999px;
+}
+
+/* 3. تنسيق الحالة النشطة (Active) */
+.nav-link-active,
+#navbar a[href].active:not(.site-logo) {
+    color: #dc2626 !important;
+    background: rgba(220, 38, 38, 0.15) !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2) !important;
+    font-weight: 800 !important;
+    border-radius: 9999px;
+}
+
+/* 4. أنيميشن نبض القلب (للأيقونة داخل اللوجو فقط) */
+#navbar .group:hover .fa-heart-pulse {
+    animation: heartPulse 1.5s infinite;
+}
+
+@keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* 5. روابط الموبايل */
+#mobile-menu a:hover {
+    padding-right: 25px !important;
+    border-right: 4px solid #dc2626 !important;
+    border-left: none !important;
+}
+.shadow-glow-blue {
+    box-shadow: 0 0 30px rgba(59, 130, 246, 0.3);
+}
+
+
+
+
+
+/* 1. تصفير أي تأثير على اللوجو واسم الموقع تماماً */
+#navbar a.site-logo, 
+#navbar a.site-logo:hover, 
+#navbar a.site-logo:active,
+#navbar a.site-logo * {
+    background: none !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    border: none !important;
+    outline: none !important;
+    text-decoration: none !important;
+}
+
+/* 2. تأثير الـ Hover المطور (للعناصر الأخرى فقط) */
+/* بنستخدم :not(.site-logo) في كل حتة عشان نأكد الاستثناء */
+#navbar a[href]:not(.site-logo):hover,
+.nav-item:hover {
+    color: #dc2626 !important;
+    transform: translateY(-2px) scale(1.05); /* تقليل التكبير شوية عشان الشكل يكون أرقى */
+    background: linear-gradient(135deg, rgba(220, 38, 38, 0.12), rgba(239, 68, 68, 0.08)) !important;
+    box-shadow: 
+        0 10px 25px rgba(220, 38, 38, 0.2),
+        0 0 0 4px rgba(220, 38, 38, 0.05) !important;
+    border: 1px solid rgba(220, 38, 38, 0.2) !important;
+    border-radius: 9999px;
+}
+
+/* 3. تنسيق الحالة النشطة (Active) */
+#navbar a[href].active:not(.site-logo),
+.nav-link-active:not(.site-logo) {
+    color: #dc2626 !important;
+    background: rgba(220, 38, 38, 0.15) !important;
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.2) !important;
+    font-weight: 800 !important;
+}
+
+/* 4. أنيميشن نبض القلب (للأيقونة بس) */
+#navbar .group:hover .fa-heart-pulse {
+    animation: heartPulse 1.5s infinite;
+}
+
+@keyframes heartPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* 5. روابط الموبايل */
+#mobile-menu a:not(.site-logo):hover {
+    background: rgba(220, 38, 38, 0.1) !important;
+    padding-right: 25px !important; /* حركة لليمين عشان العربي */
+    border-right: 4px solid #dc2626 !important;
+}
+/* ===== Navbar responsive: hide auth buttons on mobile ===== */
+.nav-auth { display: none !important; }
+@media (min-width: 768px) {
+    .nav-auth { display: flex !important; align-items: center; gap: 0.75rem; }
+}
+
+/* ===== Navbar items: slightly bigger ===== */
+.nav-item {
+    font-size: 0.9375rem !important;
+    padding: 0.55rem 1rem !important;
+}
+
+/* ===== Logo: SVG image sizing ===== */
+.site-logo img.logo-img {
+    height: 48px;
+    width: 48px;
+    transition: transform 0.3s ease;
+}
+.site-logo:hover img.logo-img {
+    transform: scale(1.1);
+}
+
+/* ===== Logo title: responsive shrink on mobile ===== */
+.logo-title {
+    font-size: clamp(0.95rem, 4vw, 1.375rem);
+    white-space: nowrap;
+}
+
+/* ===== Logo subtitle: hide on very small screens ===== */
+.logo-subtitle {
+    display: none;
+}
+@media (min-width: 480px) {
+    .logo-subtitle { display: block; }
+}
+
+/* ===== Prevent navbar from overflowing on mobile ===== */
+#navbar .container > div {
+    overflow: hidden;
+}
+
+/* ===== Animated Blood Drip Logo ===== */
+.blood-logo-wrap {
+    position: relative;
+    overflow: visible;
+}
+.blood-drop {
+    position: absolute;
+    bottom: -1px;
+    width: 5px;
+    height: 0;
+    background: linear-gradient(to bottom, #dc2626, #7f1d1d);
+    border-radius: 0 0 50% 50%;
+    animation: bloodDrip 2.5s ease-in infinite;
+    opacity: 0;
+    z-index: 10;
+}
+.blood-drop:nth-child(2) { left: 22%; animation-delay: 0s; }
+.blood-drop:nth-child(3) { left: 50%; animation-delay: 0.85s; }
+.blood-drop:nth-child(4) { left: 74%; animation-delay: 1.7s; }
+
+@keyframes bloodDrip {
+    0%   { height: 0; opacity: 0; transform: translateY(0); }
+    15%  { opacity: 1; height: 0; }
+    55%  { height: 12px; opacity: 1; transform: translateY(0); }
+    80%  { height: 12px; opacity: 0.7; transform: translateY(12px); }
+    100% { height: 2px; opacity: 0; transform: translateY(24px); }
+}
+
+/* ===== Equal-height cards in grid ===== */
+.cards-grid-equal { display: grid; align-items: stretch; }
+.card-full-h { height: 100%; }
